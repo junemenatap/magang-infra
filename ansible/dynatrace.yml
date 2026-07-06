@@ -1,0 +1,20 @@
+---
+- name: Install Dynatrace OneAgent
+  hosts: gcp_servers
+  become: true
+  collections:
+    - dynatrace.oneagent
+  vars_files:
+    - /home/june/Magang/ansible/vault.yml
+  vars:
+    oneagent_environment_url: "{{ vault_dyna_url }}"
+    oneagent_paas_token: "{{ vault_dyna_token }}"
+    oneagent_install_args:
+      - INSTALL_PATH=/opt/dynatrace
+      - --set-host-group=vending-machine-dev
+    oneagent_verify_signature: false
+    oneagent_no_log: false
+
+  tasks:
+    - import_role:
+        name: oneagent

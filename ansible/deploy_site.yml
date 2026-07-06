@@ -1,0 +1,67 @@
+---
+- name: GCP Vending Machine Server
+  hosts: gcp_servers
+  become: true
+
+  vars_files:
+    - /home/june/Magang/ansible/vault.yml
+
+  vars:
+    app_dir: /opt/vending-machine
+    repo_url: "https://github.com/junemenatap/vending-machine-containerized.git"
+
+  tasks:
+    - name: Update system packages
+      apt:
+        update_cache: yes
+
+    - name: Install dependencies
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - gnupg
+          - git
+        state: present
+
+    - name: Install Docker
+      shell: curl -fsSL https://get.docker.com | sh
+      args:
+        creates: /usr/bin/docker
+
+    - name: Install Docker Compose plugin
+      apt:
+        name: docker-compose-plugin
+        state: present
+
+    - name: Clone repo
+      git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        force: yes
+        update: yes
+        clone: yes
+
+    - name: Create .env
+      copy:
+        dest: "{{ app_dir }}/.env"
+        mode: "0600"
+        content: |
+          DATABASE_NAME="{{ db_name }}"
+          DATABASE_USER="{{ db_user }}"
+          DATABASE_PASSWORD="{{ db_pass }}"
+          DATABASE_HOST=db
+          DATABASE_PORT=5432
+
+          OTEL_EXPORTER_OTLP_ENDPOINT="{{ vault_dyna_url }}/api/v2/otlp"
+          OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+          OTEL_EXPORTER_OTLP_HEADERS=Authorization=Api-Token {{ vault_dyna_otel }}
+          OTEL_SERVICE_NAME=vending-machine
+      no_log: true
+
+    - name: Start app with Docker Compose
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}"
+        state: present
+        build: always

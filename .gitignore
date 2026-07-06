@@ -1,0 +1,30 @@
+# SSH Keys
+gcp/gcp_ssh_key
+gcp/gcp_ssh_key.pub
+
+# GCP Service Account credentials
+gcp/*.json
+
+# Terraform
+gcp/.terraform/
+gcp/terraform.tfstate
+gcp/terraform.tfstate.backup
+gcp/.terraform.lock.hcl
+gcp/variables.tf
+
+# Ansible secrets
+ansible/.vault_pass
+ansible/vault.yml
+
+# Dynatrace exports (generated data, not source)
+dynatrace_export_*/
+output_*.csv
+
+# Archives
+*.zip
+
+# Scripts that contain sensitive URLs/tokens
+query.dql
+
+pulldata.sh
+gcpup.sh
